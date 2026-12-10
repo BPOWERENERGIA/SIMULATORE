@@ -171,15 +171,6 @@ const OFFERTE_LUCE = [
         pcv: 15.00
     },
     {
-        id: 'condomini25',
-        label: 'CONDOMINI - CONDOMINI25 (VARIABILE)',
-        segment: 'business',
-        mode: 'spread',
-        tensions: ['BT'],
-        spread: { BT: 0.02200 },
-        pcv: 15.00
-    },
-    {
         id: 'bpTiPremiaCap',
         label: 'BPTIPREMIA - Be FIX CAP (FISSO)',
         segment: 'business',
@@ -211,6 +202,17 @@ const OFFERTE_LUCE = [
         fixedPrice: { BT: 0.23495 },
         floorSpread: { BT: 0.01100 },
         pcv: 15.00
+    },
+
+    // Condominio
+    {
+        id: 'condomini25',
+        label: 'CONDOMINI - CONDOMINI25 (VARIABILE)',
+        segment: 'condominio',
+        mode: 'spread',
+        tensions: ['BT'],
+        spread: { BT: 0.02200 },
+        pcv: 15.00
     }
 ];
 
@@ -224,13 +226,6 @@ const OFFERTE_GAS = [
         pcv: 14.00
     },
     // Business Gas
-    {
-        id: 'gasCondomini',
-        label: 'Gas CONDOMINI - CONDOMINIGAS (VARIABILE)',
-        segment: 'business',
-        spread: 0.263,
-        pcv: 15.00
-    },
     {
         id: 'gasTop26',
         label: 'GAS TOP 26 - BTOPGAS26 (VARIABILE)',
@@ -251,6 +246,14 @@ const OFFERTE_GAS = [
         label: 'Gas Relax - BRELAXGAS (VARIABILE)',
         segment: 'business',
         spread: 0.209,
+        pcv: 15.00
+    },
+    // Condominio Gas
+    {
+        id: 'gasCondomini',
+        label: 'Gas CONDOMINI - CONDOMINIGAS (VARIABILE)',
+        segment: 'condominio',
+        spread: 0.263,
         pcv: 15.00
     }
 ];
@@ -352,7 +355,7 @@ function toggleSections() {
 
 function updateOffersDropdown() {
     const segment = document.getElementById('userType').value;
-    const tension = document.getElementById('tensionType')?.value || 'BT';
+    const tension = segment === 'business' ? (document.getElementById('tensionType')?.value || 'BT') : 'BT';
     const annGas = parseFloat(document.getElementById('annuoGas')?.value) || 0;
 
     const sL = document.getElementById('selectedOfferLuce');
@@ -375,6 +378,8 @@ function updateOffersDropdown() {
 
         if (Array.from(sL.options).some(opt => opt.value === prevVal)) {
             sL.value = prevVal;
+        } else if (segment === 'condominio' && sL.options.length === 2) {
+            sL.selectedIndex = 1;
         }
     }
 
@@ -393,6 +398,8 @@ function updateOffersDropdown() {
 
         if (Array.from(sG.options).some(opt => opt.value === prevValG)) {
             sG.value = prevValG;
+        } else if (segment === 'condominio' && sG.options.length === 2) {
+            sG.selectedIndex = 1;
         }
     }
 }
@@ -540,7 +547,9 @@ document.getElementById('calculator-form').onsubmit = function(e) {
         const svA = -(((sAt - sUG) / (cT || 1)) * ann);
 
         totSave += svA;
-        const labelLuce = segment === 'business' ? `⚡ Fornitura Luce (${tension})` : '⚡ Fornitura Luce';
+        const labelLuce = segment === 'business'
+            ? `⚡ Fornitura Luce (${tension})`
+            : (segment === 'condominio' ? '⚡ Fornitura Luce Condominio (BT)' : '⚡ Fornitura Luce');
         rHtml += fRes(svM, svA, labelLuce, sAt, sUG, nL, fr);
     }
 
