@@ -1,63 +1,318 @@
 const DB_PRICES = {
-    pun: { 
-        '01': { mono: 0.133, f1: 0.151, f2: 0.137, f3: 0.118 }, '02': { mono: 0.114, f1: 0.122, f2: 0.120, f3: 0.105 },
-        '03': { mono: 0.143, f1: 0.143, f2: 0.153, f3: 0.138 }, '04': { mono: 0.119, f1: 0.111, f2: 0.138, f3: 0.116 },
-        '05': { mono: 0.119, f1: 0.107, f2: 0.131, f3: 0.120 }, '06': { mono: 0.132, f1: 0.125, f2: 0.151, f3: 0.127 },
-        '07': { mono: 0.157, f1: 0.154, f2: 0.169, f3: 0.152 }, '08': { mono: 0.180, f1: 0.174, f2: 0.204, f3: 0.171 }, '09': { mono: 0.207, f1: 0.206, f2: 0.227, f3: 0.197 },
-        '10': { mono: 0.230, f1: 0.233, f2: 0.252, f3: 0.215 }
-    }, psv: { 
-        '01': 0.45, '02': 0.377, '03': 0.558, '04': 0.493, '05': 0.502, '06': 0.505, '07': 0.606, '08': 0.686, '09': 0.843, '10': 0.945
+    pun: {
+        '01': { mono: 0.13266, f1: 0.15126, f2: 0.13741, f3: 0.11829 },
+        '02': { mono: 0.11441, f1: 0.12228, f2: 0.11984, f3: 0.10530 },
+        '03': { mono: 0.14340, f1: 0.14302, f2: 0.15391, f3: 0.13809 },
+        '04': { mono: 0.11947, f1: 0.11114, f2: 0.13826, f3: 0.11663 },
+        '05': { mono: 0.11935, f1: 0.10717, f2: 0.13144, f3: 0.12081 },
+        '06': { mono: 0.13251, f1: 0.12576, f2: 0.15170, f3: 0.12724 },
+        '07': { mono: 0.15704, f1: 0.15420, f2: 0.16938, f3: 0.15226 },
+        '08': { mono: 0.18000, f1: 0.17452, f2: 0.20435, f3: 0.17172 },
+        '09': { mono: 0.20754, f1: 0.20635, f2: 0.22758, f3: 0.19702 },
+        '10': { mono: 0.23082, f1: 0.23339, f2: 0.25214, f3: 0.21588 },
+        '11': { mono: 0.248850, f1: 0.274270, f2: 0.259160, f3: 0.225050 }
+    },
+    psv: {
+        '01': 0.40423,
+        '02': 0.37723,
+        '03': 0.55834,
+        '04': 0.49312,
+        '05': 0.50240,
+        '06': 0.50518,
+        '07': 0.60692,
+        '08': 0.68689,
+        '09': 0.84364,
+        '10': 0.94584,
+        '11': 0.964699
     }
 };
 
-const OFFERTE_CONFIG = {
-    // Residenziali Luce
-    'casaProtetta': { type: 'luce', segment: 'consumer', spread: 0.044, pcv: 13.00 },
-    'beFamilyFast26': { type: 'luce', segment: 'consumer', spread: 0.044, pcv: 11.90 },
-    'portaUnAmicoFamily': { type: 'luce', segment: 'consumer', spread: 0.044, pcv: 13.00 },
-    
-    // Residenziali Gas
-    'gasFamily26': { type: 'gas', segment: 'consumer', spread: 0.18, pcv: 14.00 },
-    
-    // Business Luce
-    'beSmart': { type: 'luce', segment: 'business', spread: 0.034, pcv: 15.00 },
-    'beSpecialNew': { type: 'luce', segment: 'business', spread: 0.026, pcv: 15.00 },
-    'beStrong': { type: 'luce', segment: 'business', spread: 0.024, pcv: 15.00 },
-    
-    // Business Gas
-    'gasTop26': { type: 'gas', segment: 'business', spread: 0.159, pcv: 15.00 },
-    'beStrongGas': { type: 'gas', segment: 'business', spread: 0.109, pcv: 15.00, minSmc: 3500 },
-    'gasRelax': { type: 'gas', segment: 'business', spread: 0.209, pcv: 15.00 }
-};
+// Nota: tutti i prezzi fissi e gli spread su PUN/PSV sono già comprensivi delle perdite di rete.
+const OFFERTE_LUCE = [
+    // Residenziali (Domestico BT)
+    {
+        id: 'dedicataBenext',
+        label: 'DEDICATA BENEXT (PUN + 0,01650 €/kWh)',
+        segment: 'consumer',
+        mode: 'spread',
+        spread: { BT: 0.01650 },
+        pcv: 10.00
+    },
+    {
+        id: 'beSmileDomestico',
+        label: 'BE SMILE Domestico - SMIL1126 (PUN + 0,02200 €/kWh)',
+        segment: 'consumer',
+        mode: 'spread',
+        spread: { BT: 0.02200 },
+        pcv: 10.00
+    },
+    {
+        id: 'fastDomestico',
+        label: 'FAST - BFAMFAST1126 (PUN + 0,03300 €/kWh)',
+        segment: 'consumer',
+        mode: 'spread',
+        spread: { BT: 0.03300 },
+        pcv: 11.90
+    },
+    {
+        id: 'casaProtetta',
+        label: 'CASA PROTETTA - CASAPROTETTA (PUN + 0,03300 €/kWh)',
+        segment: 'consumer',
+        mode: 'spread',
+        spread: { BT: 0.03300 },
+        pcv: 11.90
+    },
+    {
+        id: 'portaAmico',
+        label: 'PORTA AMICO - PORTAUNAMICO (PUN + 0,03300 €/kWh)',
+        segment: 'consumer',
+        mode: 'spread',
+        spread: { BT: 0.03300 },
+        pcv: 11.90
+    },
+    {
+        id: 'capFixFami',
+        label: 'CAP FIX FAMI - CAPFIXTD1226 (0,19690 €/kWh fisso)',
+        segment: 'consumer',
+        mode: 'fixed',
+        fixedPrice: { BT: 0.19690 },
+        pcv: 10.00
+    },
 
-const months = [
-    {v:'01', t:'Gennaio 2026'}, {v:'02', t:'Febbraio 2026'}, {v:'03', t:'Marzo 2026'}, {v:'04', t:'Aprile 2026'}, {v:'05', t:'Maggio 2026'}, {v:'06', t:'Giugno 2026'},
-    {v:'07', t:'Luglio 2026'}, {v:'08', t:'Agosto 2026'}, {v:'09', t:'Settembre 2026'}, {v:'10', t:'Ottobre 2026'}
+    // Business (Altri Usi)
+    {
+        id: 'beRelaxFlex0625',
+        label: 'Be Relax FLEX 06.25',
+        segment: 'business',
+        mode: 'spread',
+        tensions: ['BT', 'MT'],
+        spread: { BT: 0.04440, MT: 0.04229 },
+        pcv: 15.00
+    },
+    {
+        id: 'beRelax2026',
+        label: 'BE RELAX (BRELAX2026)',
+        segment: 'business',
+        mode: 'spread',
+        tensions: ['BT', 'MT'],
+        spread: { BT: 0.04455, MT: 0.04204 },
+        pcv: 15.00
+    },
+    {
+        id: 'beSmileBusiness',
+        label: 'BE SMILE Business (SMIL1126)',
+        segment: 'business',
+        mode: 'spread',
+        tensions: ['BT', 'MT'],
+        spread: { BT: 0.03905, MT: 0.03685 },
+        pcv: 15.00
+    },
+    {
+        id: 'aziendaPro',
+        label: 'AZIENDA PRO (AZIENDAPROTETTA) - BT',
+        segment: 'business',
+        mode: 'spread',
+        tensions: ['BT'],
+        spread: { BT: 0.04455 },
+        pcv: 15.00
+    },
+    {
+        id: 'beSmart',
+        label: 'Be Smart',
+        segment: 'business',
+        mode: 'spread',
+        tensions: ['BT', 'MT'],
+        spread: { BT: 0.02620, MT: 0.02515 },
+        pcv: 15.00
+    },
+    {
+        id: 'beSmartMt',
+        label: 'Be Smart per MT',
+        segment: 'business',
+        mode: 'spread',
+        tensions: ['MT'],
+        spread: { MT: 0.02515 },
+        pcv: 15.00
+    },
+    {
+        id: 'beSpecialNew',
+        label: 'Be Special NEW >50.000',
+        segment: 'business',
+        mode: 'spread',
+        tensions: ['BT', 'MT'],
+        spread: { BT: 0.01930, MT: 0.01849 },
+        pcv: 15.00
+    },
+    {
+        id: 'beStrongMt',
+        label: 'Be STRONG PER MT',
+        segment: 'business',
+        mode: 'spread',
+        tensions: ['MT'],
+        spread: { MT: 0.01849 },
+        pcv: 15.00
+    },
+    {
+        id: 'beStrong80k',
+        label: 'Be STRONG >80.000 Kwh/A',
+        segment: 'business',
+        mode: 'spread',
+        tensions: ['BT', 'MT'],
+        spread: { BT: 0.01930, MT: 0.01849 },
+        pcv: 15.00
+    },
+    {
+        id: 'beTop',
+        label: 'BE TOP',
+        segment: 'business',
+        mode: 'spread',
+        tensions: ['BT', 'MT'],
+        spread: { BT: 0.03170, MT: 0.03034 },
+        pcv: 15.00
+    },
+    {
+        id: 'condomini25',
+        label: 'CONDOMINI (CONDOMINI25) - BT Altri Usi',
+        segment: 'business',
+        mode: 'spread',
+        tensions: ['BT'],
+        spread: { BT: 0.02200 },
+        pcv: 15.00
+    },
+    {
+        id: 'bpTiPremiaCap',
+        label: 'BPTIPREMIA (Be FIX CAP)',
+        segment: 'business',
+        mode: 'capFloor',
+        tensions: ['BT'],
+        capThreshold: 0.148,
+        fixedPrice: { BT: 0.21780 },
+        floorSpread: { BT: 0.01100 },
+        pcv: 15.00
+    },
+    {
+        id: 'capFixB2b36',
+        label: 'CAP FIX B2B 36 Mesi (CAPFIXBUSINESS1)',
+        segment: 'business',
+        mode: 'capFloor',
+        tensions: ['BT', 'MT'],
+        capThreshold: 0.148,
+        fixedPrice: { BT: 0.22595, MT: 0.22505 },
+        floorSpread: { BT: 0.01100, MT: 0.01038 },
+        pcv: 15.00
+    },
+    {
+        id: 'capFixB2b24',
+        label: 'CAP FIX B2B 24 Mesi (CAPFIXBUSINESS1)',
+        segment: 'business',
+        mode: 'capFloor',
+        tensions: ['BT'],
+        capThreshold: 0.148,
+        fixedPrice: { BT: 0.23495 },
+        floorSpread: { BT: 0.01100 },
+        pcv: 15.00
+    }
 ];
 
-function gestisciVisibilitaCap() {
-    const hL = document.getElementById('hasCapLuce');
-    const colonnaLuce = hL ? hL.closest('.col') : null;
-    if (hL && colonnaLuce) {
-        colonnaLuce.style.display = 'none';
-        hL.value = 'no';
+const OFFERTE_GAS = [
+    // Residenziale Gas
+    {
+        id: 'gasFamily26',
+        label: 'GAS FAMILY 26 - ORGFAM26 (PSV + 0,180 €/Smc)',
+        segment: 'consumer',
+        spread: 0.180,
+        pcv: 14.00
+    },
+    // Business Gas
+    {
+        id: 'gasCondomini',
+        label: 'Gas CONDOMINI - CONDOMINIGAS (PSV + 0,263 €/Smc)',
+        segment: 'business',
+        spread: 0.263,
+        pcv: 15.00
+    },
+    {
+        id: 'gasTop26',
+        label: 'GAS TOP 26 - BTOPGAS26 (PSV + 0,159 €/Smc)',
+        segment: 'business',
+        spread: 0.159,
+        pcv: 15.00
+    },
+    {
+        id: 'beStrongGas',
+        label: 'BE STRONG GAS da 3500 smc - BESTRONG26 (PSV + 0,109 €/Smc)',
+        segment: 'business',
+        spread: 0.109,
+        pcv: 15.00,
+        minSmc: 3500
+    },
+    {
+        id: 'gasRelax',
+        label: 'Gas Relax - BRELAXGAS (PSV + 0,209 €/Smc)',
+        segment: 'business',
+        spread: 0.209,
+        pcv: 15.00
+    }
+];
+
+const months = [
+    { v: '01', t: 'Gennaio 2026' },
+    { v: '02', t: 'Febbraio 2026' },
+    { v: '03', t: 'Marzo 2026' },
+    { v: '04', t: 'Aprile 2026' },
+    { v: '05', t: 'Maggio 2026' },
+    { v: '06', t: 'Giugno 2026' },
+    { v: '07', t: 'Luglio 2026' },
+    { v: '08', t: 'Agosto 2026' },
+    { v: '09', t: 'Settembre 2026' },
+    { v: '10', t: 'Ottobre 2026' },
+    { v: '11', t: 'Novembre 2026' }
+];
+
+function getLuceOfferById(id) {
+    return OFFERTE_LUCE.find(o => o.id === id) || null;
+}
+
+function getGasOfferById(id) {
+    return OFFERTE_GAS.find(o => o.id === id) || null;
+}
+
+function getEffectiveLuceUnitPrice(offer, tension, punValue) {
+    if (!offer) return punValue + 0.02200;
+    const t = offer.segment === 'consumer' ? 'BT' : tension;
+
+    if (offer.mode === 'fixed') {
+        return offer.fixedPrice[t] ?? offer.fixedPrice.BT;
     }
 
-    const hG = document.getElementById('hasCapGas');
-    const colonnaGas = hG ? hG.closest('.col') : null;
-    if (hG && colonnaGas) {
-        colonnaGas.style.display = 'none';
-        hG.value = 'no';
+    if (offer.mode === 'capFloor') {
+        const threshold = offer.capThreshold ?? 0.148;
+        if (punValue < threshold) {
+            const sp = offer.floorSpread[t] ?? offer.floorSpread.BT;
+            return punValue + sp;
+        }
+        return offer.fixedPrice[t] ?? offer.fixedPrice.BT;
     }
+
+    const sp = offer.spread[t] ?? offer.spread.BT ?? offer.spread.MT;
+    return punValue + sp;
 }
 
 function toggleSections() {
-    const u = document.getElementById('utilityType').value, l = document.getElementById('tipoLettura').value;
-    const fL = document.getElementById('freqLuce').value, fG = document.getElementById('freqGas').value;
-    
+    const u = document.getElementById('utilityType').value;
+    const l = document.getElementById('tipoLettura').value;
+    const fL = document.getElementById('freqLuce').value;
+    const fG = document.getElementById('freqGas').value;
+    const userType = document.getElementById('userType').value;
+
     document.getElementById('light-section').style.display = (u === 'light' || u === 'lightAndGas') ? 'block' : 'none';
     document.getElementById('gas-section').style.display = (u === 'gas' || u === 'lightAndGas') ? 'block' : 'none';
-    
+
+    const tensionCol = document.getElementById('tension-col');
+    if (tensionCol) {
+        tensionCol.style.display = (userType === 'business') ? 'block' : 'none';
+    }
+
     const offersSection = document.getElementById('offers-section');
     if (offersSection) {
         offersSection.style.display = (u === 'light' || u === 'gas' || u === 'lightAndGas') ? 'block' : 'none';
@@ -69,218 +324,286 @@ function toggleSections() {
     if (document.getElementById('offer-gas-row')) {
         document.getElementById('offer-gas-row').style.display = (u === 'gas' || u === 'lightAndGas') ? 'flex' : 'none';
     }
-    if (fL === "2" && (u === 'light' || u === 'lightAndGas')) { document.getElementById('light-mese2').classList.remove('hidden'); } else { document.getElementById('light-mese2').classList.add('hidden'); }
-    if (fG === "2" && (u === 'gas' || u === 'lightAndGas')) { document.getElementById('gas-mese2').classList.remove('hidden'); } else { document.getElementById('gas-mese2').classList.add('hidden'); }
-    if (l === 'fasce') { document.getElementById('div-fasce1').classList.remove('hidden'); document.getElementById('div-mono1').classList.add('hidden'); document.getElementById('div-fasce2').classList.remove('hidden'); document.getElementById('div-mono2').classList.add('hidden'); }
-    else { document.getElementById('div-fasce1').classList.add('hidden'); document.getElementById('div-mono1').classList.remove('hidden'); document.getElementById('div-fasce2').classList.add('hidden'); document.getElementById('div-mono2').classList.remove('hidden'); }
-    gestisciVisibilitaCap();
+
+    if (fL === '2' && (u === 'light' || u === 'lightAndGas')) {
+        document.getElementById('light-mese2').classList.remove('hidden');
+    } else {
+        document.getElementById('light-mese2').classList.add('hidden');
+    }
+
+    if (fG === '2' && (u === 'gas' || u === 'lightAndGas')) {
+        document.getElementById('gas-mese2').classList.remove('hidden');
+    } else {
+        document.getElementById('gas-mese2').classList.add('hidden');
+    }
+
+    if (l === 'fasce') {
+        document.getElementById('div-fasce1').classList.remove('hidden');
+        document.getElementById('div-mono1').classList.add('hidden');
+        document.getElementById('div-fasce2').classList.remove('hidden');
+        document.getElementById('div-mono2').classList.add('hidden');
+    } else {
+        document.getElementById('div-fasce1').classList.add('hidden');
+        document.getElementById('div-mono1').classList.remove('hidden');
+        document.getElementById('div-fasce2').classList.add('hidden');
+        document.getElementById('div-mono2').classList.remove('hidden');
+    }
 }
 
 function updateOffersDropdown() {
-    const t = document.getElementById('userType').value;
+    const segment = document.getElementById('userType').value;
+    const tension = document.getElementById('tensionType')?.value || 'BT';
     const annGas = parseFloat(document.getElementById('annuoGas')?.value) || 0;
+
     const sL = document.getElementById('selectedOfferLuce');
     const sG = document.getElementById('selectedOfferGas');
-    
+
     if (sL) {
-        Array.from(sL.options).forEach(opt => {
-            if (opt.value === "") return;
-            const conf = OFFERTE_CONFIG[opt.value];
-            if (conf && conf.segment === t) {
-                opt.style.display = 'block';
-                opt.disabled = false;
-                opt.hidden = false;
-            } else {
-                opt.style.display = 'none';
-                opt.disabled = true;
-                opt.hidden = true;
+        const prevVal = sL.value;
+        sL.innerHTML = '<option value="">-- Seleziona offerta Luce --</option>';
+
+        OFFERTE_LUCE.filter(o => {
+            if (o.segment !== segment) return false;
+            if (segment === 'business' && Array.isArray(o.tensions)) {
+                return o.tensions.includes(tension);
             }
+            return true;
+        }).forEach(o => {
+            const opt = new Option(o.label, o.id);
+            sL.add(opt);
         });
-        const currentOptL = sL.options[sL.selectedIndex];
-        if (currentOptL && currentOptL.disabled) sL.value = "";
+
+        if (Array.from(sL.options).some(opt => opt.value === prevVal)) {
+            sL.value = prevVal;
+        }
     }
 
     if (sG) {
-        Array.from(sG.options).forEach(opt => {
-            if (opt.value === "") return;
-            const conf = OFFERTE_CONFIG[opt.value];
-            if (conf && conf.segment === t) {
-                if (opt.value === 'beStrongGas' && annGas < 3500) {
-                    opt.style.display = 'none';
-                    opt.disabled = true;
-                    opt.hidden = true;
-                } else {
-                    opt.style.display = 'block';
-                    opt.disabled = false;
-                    opt.hidden = false;
-                }
-            } else {
-                opt.style.display = 'none';
-                opt.disabled = true;
-                opt.hidden = true;
-            }
+        const prevValG = sG.value;
+        sG.innerHTML = '<option value="">-- Seleziona offerta Gas --</option>';
+
+        OFFERTE_GAS.filter(o => {
+            if (o.segment !== segment) return false;
+            if (o.minSmc && annGas < o.minSmc) return false;
+            return true;
+        }).forEach(o => {
+            const opt = new Option(o.label, o.id);
+            sG.add(opt);
         });
-        const currentOptG = sG.options[sG.selectedIndex];
-        if (currentOptG && currentOptG.disabled) sG.value = "";
+
+        if (Array.from(sG.options).some(opt => opt.value === prevValG)) {
+            sG.value = prevValG;
+        }
     }
-    
-    gestisciVisibilitaCap();
 }
-
 document.addEventListener('DOMContentLoaded', () => {
-    ['monthLuce1', 'monthLuce2', 'monthGas1', 'monthGas2'].forEach(id => { const el = document.getElementById(id); if (el) months.forEach(m => el.add(new Option(m.t, m.v))); });
-    ['utilityType', 'tipoLettura', 'freqLuce', 'freqGas'].forEach(id => document.getElementById(id).addEventListener('change', toggleSections));
-    document.getElementById('userType').addEventListener('change', updateOffersDropdown);
-    
-    const annLuceInput = document.getElementById('annuoLuce');
-    if (annLuceInput) annLuceInput.addEventListener('input', updateOffersDropdown);
-    const annGasInput = document.getElementById('annuoGas');
-    if (annGasInput) annGasInput.addEventListener('input', updateOffersDropdown);
+    ['monthLuce1', 'monthLuce2', 'monthGas1', 'monthGas2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            months.forEach(m => el.add(new Option(m.t, m.v)));
+            el.value = '11';
+        }
+    });
 
-    document.getElementById('selectedOfferLuce').addEventListener('change', gestisciVisibilitaCap);
-    document.getElementById('selectedOfferGas').addEventListener('change', gestisciVisibilitaCap);
-    
-    toggleSections(); updateOffersDropdown(); gestisciVisibilitaCap();
+    ['utilityType', 'tipoLettura', 'freqLuce', 'freqGas'].forEach(id => {
+        document.getElementById(id).addEventListener('change', toggleSections);
+    });
+
+    document.getElementById('userType').addEventListener('change', () => {
+        toggleSections();
+        updateOffersDropdown();
+    });
+
+    document.getElementById('tensionType').addEventListener('change', updateOffersDropdown);
+
+    const annGasInput = document.getElementById('annuoGas');
+    if (annGasInput) {
+        annGasInput.addEventListener('input', updateOffersDropdown);
+    }
+
+    toggleSections();
+    updateOffersDropdown();
 });
 
 document.getElementById('calculator-form').onsubmit = function(e) {
     e.preventDefault();
-    const utente = document.getElementById('clientName').value, utility = document.getElementById('utilityType').value;
-    const oL = document.getElementById('selectedOfferLuce').value, nL = oL ? document.getElementById('selectedOfferLuce').options[document.getElementById('selectedOfferLuce').selectedIndex].text : '';
-    const hL = document.getElementById('hasCapLuce').value === 'si';
-    const oG = document.getElementById('selectedOfferGas').value, nG = oG ? document.getElementById('selectedOfferGas').options[document.getElementById('selectedOfferGas').selectedIndex].text : '';
-    const hG = document.getElementById('hasCapGas').value === 'si';
-    
-    const LIM_L = 0.200, LIM_G = 0.95, oggi = new Date(), uG = new Date(oggi.getFullYear(), oggi.getMonth() + 1, 0), dS = `${String(uG.getDate()).padStart(2,'0')}/${String(uG.getMonth()+1).padStart(2,'0')}/${uG.getFullYear()}`;
-    
-    let totSave = 0, dCap = '';
-    if ((utility === 'light' || utility === 'lightAndGas') && hL) dCap += `<p style="font-size:0.9em; color:#1b5e20; margin:3px 0;">🛡️ <strong>CAP Luce Attivo</strong> (€ ${LIM_L.toFixed(3)})</p>`;
-    if ((utility === 'gas' || utility === 'lightAndGas') && hG) dCap += `<p style="font-size:0.9em; color:#1b5e20; margin:3px 0;">🛡️ <strong>CAP Gas Attivo</strong> (€ ${LIM_G.toFixed(3)})</p>`;
-    
-    let rHtml = `<div id="report-box" style="padding:30px; border:3px solid #2e7d32; background:white; border-radius:10px; font-family:'Roboto',sans-serif;"><div style="text-align:center; border-bottom:2px solid #eee; padding-bottom:15px; margin-bottom:20px;"><h2 style="color:#2e7d32; margin-bottom:5px;">Simulazione di Risparmio</h2><p style="font-size:1.2em; margin:5px 0;">Cliente: <strong>${utente}</strong></p>${dCap}<p style="font-size:0.95em; color:#d32f2f;"><strong>Scadenza: ${dS}</strong></p></div>`;
-    
+
+    const utente = document.getElementById('clientName').value.trim();
+    const utility = document.getElementById('utilityType').value;
+    const segment = document.getElementById('userType').value;
+    const tension = segment === 'business' ? (document.getElementById('tensionType').value || 'BT') : 'BT';
+
+    const oL = document.getElementById('selectedOfferLuce').value;
+    const offerL = getLuceOfferById(oL);
+    const nL = offerL ? offerL.label : 'Offerta Luce';
+
+    const oG = document.getElementById('selectedOfferGas').value;
+    const offerG = getGasOfferById(oG);
+    const nG = offerG ? offerG.label : 'Offerta Gas';
+
+    const oggi = new Date();
+    const uG = new Date(oggi.getFullYear(), oggi.getMonth() + 1, 0);
+    const dS = `${String(uG.getDate()).padStart(2, '0')}/${String(uG.getMonth() + 1).padStart(2, '0')}/${uG.getFullYear()}`;
+
+    let totSave = 0;
+
+    let rHtml = `
+        <div id="report-box" style="padding:30px; border:3px solid #2e7d32; background:white; border-radius:10px; font-family:'Roboto',sans-serif;">
+            <div style="text-align:center; border-bottom:2px solid #eee; padding-bottom:15px; margin-bottom:20px;">
+                <h2 style="color:#2e7d32; margin-bottom:5px;">Simulazione di Risparmio</h2>
+                <p style="font-size:1.2em; margin:5px 0;">Cliente: <strong>${utente}</strong></p>
+                <p style="font-size:0.95em; color:#d32f2f;"><strong>Scadenza: ${dS}</strong></p>
+            </div>
+    `;
+
     function fRes(vM, vA, et, sA, sN, nO, fr) {
-        const isR = vA <= 0; // Se <= 0 è un risparmio
-        const col = isR ? "#1b5e20" : "#d32f2f";
-        const bg = isR ? "#f1f8e9" : "#ffebee";
-        const bCol = isR ? "green" : "red";
-        const seg = isR ? "-" : "+"; 
-        const lbl = isR ? "Proiezione di Risparmio" : "Proiezione di Differenza"; 
-        const tP = (fr === 1) ? "Mensile" : "Bimestrale";
-        
-        return `<div style="margin-bottom: 20px; padding: 15px; border-left: 4px solid ${bCol}; background: ${bg}; border-radius: 0 5px 5px 0;"><p style="font-size:1.15em; margin: 5px 0; color: ${col}; text-transform: uppercase;"><strong>${et}</strong></p><div style="font-size:0.95em; color: #444; margin-bottom: 10px;"><p style="margin: 2px 0;">Attuale (${tP}): <strong>€ ${sA.toFixed(2)}</strong></p><p style="margin: 2px 0;">Con ${nO} (${tP}): <strong>€ ${sN.toFixed(2)}</strong></p></div><div style="border-top: 1px dotted #ccc; padding-top: 10px;"><p style="margin: 3px 0; font-size: 1.05em;">${lbl} Mensile: <strong style="color:${bCol};">€ ${seg}${Math.abs(vM).toFixed(2)}</strong></p><p style="margin: 3px 0; font-size: 1.05em;">${lbl} Annuo: <strong style="color:${bCol};">€ ${seg}${Math.abs(vA).toFixed(2)}</strong></p></div></div>`;
+        const isR = vA <= 0;
+        const col = isR ? '#1b5e20' : '#d32f2f';
+        const bg = isR ? '#f1f8e9' : '#ffebee';
+        const bCol = isR ? 'green' : 'red';
+        const seg = isR ? '-' : '+';
+        const lbl = isR ? 'Proiezione di Risparmio' : 'Proiezione di Differenza';
+        const tP = (fr === 1) ? 'Mensile' : 'Bimestrale';
+
+        return `
+            <div style="margin-bottom: 20px; padding: 15px; border-left: 4px solid ${bCol}; background: ${bg}; border-radius: 0 5px 5px 0;">
+                <p style="font-size:1.15em; margin: 5px 0; color: ${col}; text-transform: uppercase;"><strong>${et}</strong></p>
+                <div style="font-size:0.95em; color: #444; margin-bottom: 10px;">
+                    <p style="margin: 2px 0;">Attuale (${tP}): <strong>€ ${sA.toFixed(2)}</strong></p>
+                    <p style="margin: 2px 0;">Con ${nO} (${tP}): <strong>€ ${sN.toFixed(2)}</strong></p>
+                </div>
+                <div style="border-top: 1px dotted #ccc; padding-top: 10px;">
+                    <p style="margin: 3px 0; font-size: 1.05em;">${lbl} Mensile: <strong style="color:${bCol};">€ ${seg}${Math.abs(vM).toFixed(2)}</strong></p>
+                    <p style="margin: 3px 0; font-size: 1.05em;">${lbl} Annuo: <strong style="color:${bCol};">€ ${seg}${Math.abs(vA).toFixed(2)}</strong></p>
+                </div>
+            </div>
+        `;
     }
-    
+
     if (utility === 'light' || utility === 'lightAndGas') {
-        const fr = parseInt(document.getElementById('freqLuce').value), ann = parseFloat(document.getElementById('annuoLuce').value) || 0, sP = parseFloat(document.getElementById('costMateriaLuce').value) || 0, pP = parseFloat(document.getElementById('pcvAttualeLuce').value) || 0, tL = document.getElementById('tipoLettura').value;
-        const offerL = OFFERTE_CONFIG[oL];
-        let pcv = offerL ? offerL.pcv : 13.00;
-        let spreadLuce = offerL ? offerL.spread : 0.044;
+        const fr = parseInt(document.getElementById('freqLuce').value, 10);
+        const ann = parseFloat(document.getElementById('annuoLuce').value) || 0;
+        const sP = parseFloat(document.getElementById('costMateriaLuce').value) || 0;
+        const pP = parseFloat(document.getElementById('pcvAttualeLuce').value) || 0;
+        const tL = document.getElementById('tipoLettura').value;
 
-        let cT = 0, cE = 0, cE_WorstCase = 0;
-        if (tL === 'fasce') { cT += (parseFloat(document.getElementById('kWhF1_M1').value)||0)+(parseFloat(document.getElementById('kWhF2_M1').value)||0)+(parseFloat(document.getElementById('kWhF3_M1').value)||0); } else { cT += parseFloat(document.getElementById('kWhTot1').value)||0; }
-        if (fr === 2) { if (tL === 'fasce') { cT += (parseFloat(document.getElementById('kWhF1_M2').value)||0)+(parseFloat(document.getElementById('kWhF2_M2').value)||0)+(parseFloat(document.getElementById('kWhF3_M2').value)||0); } else { cT += parseFloat(document.getElementById('kWhTot2').value)||0; } }
+        const pcv = offerL ? offerL.pcv : 10.00;
 
-        const m1 = document.getElementById('monthLuce1').value, p1 = DB_PRICES.pun[m1];
-        let f1 = hL ? Math.min(p1.f1, LIM_L) : p1.f1, f2 = hL ? Math.min(p1.f2, LIM_L) : p1.f2, f3 = hL ? Math.min(p1.f3, LIM_L) : p1.f3, mo = hL ? Math.min(p1.mono, LIM_L) : p1.mono;
-        
-        if (tL === 'fasce') { cE += ((parseFloat(document.getElementById('kWhF1_M1').value)||0)*f1)+((parseFloat(document.getElementById('kWhF2_M1').value)||0)*f2)+((parseFloat(document.getElementById('kWhF3_M1').value)||0)*f3); } else { cE += (parseFloat(document.getElementById('kWhTot1').value)||0)*mo; }
+        const f1M1 = parseFloat(document.getElementById('kWhF1_M1').value) || 0;
+        const f2M1 = parseFloat(document.getElementById('kWhF2_M1').value) || 0;
+        const f3M1 = parseFloat(document.getElementById('kWhF3_M1').value) || 0;
+        const totM1 = parseFloat(document.getElementById('kWhTot1').value) || 0;
+
+        const f1M2 = parseFloat(document.getElementById('kWhF1_M2').value) || 0;
+        const f2M2 = parseFloat(document.getElementById('kWhF2_M2').value) || 0;
+        const f3M2 = parseFloat(document.getElementById('kWhF3_M2').value) || 0;
+        const totM2 = parseFloat(document.getElementById('kWhTot2').value) || 0;
+
+        let cT = 0;
+        if (tL === 'fasce') {
+            cT += f1M1 + f2M1 + f3M1;
+            if (fr === 2) cT += f1M2 + f2M2 + f3M2;
+        } else {
+            cT += totM1;
+            if (fr === 2) cT += totM2;
+        }
+
+        let cE = 0;
+        const m1 = document.getElementById('monthLuce1').value;
+        const p1 = DB_PRICES.pun[m1];
+
+        if (tL === 'fasce') {
+            cE += f1M1 * getEffectiveLuceUnitPrice(offerL, tension, p1.f1);
+            cE += f2M1 * getEffectiveLuceUnitPrice(offerL, tension, p1.f2);
+            cE += f3M1 * getEffectiveLuceUnitPrice(offerL, tension, p1.f3);
+        } else {
+            cE += totM1 * getEffectiveLuceUnitPrice(offerL, tension, p1.mono);
+        }
+
         if (fr === 2) {
-            const m2 = document.getElementById('monthLuce2').value, p2 = DB_PRICES.pun[m2];
-            let f12 = hL ? Math.min(p2.f1, LIM_L) : p2.f1, f22 = hL ? Math.min(p2.f2, LIM_L) : p2.f2, f32 = hL ? Math.min(p2.f3, LIM_L) : p2.f3, mo2 = hL ? Math.min(p2.mono, LIM_L) : p2.mono;
-            if (tL === 'fasce') { cE += ((parseFloat(document.getElementById('kWhF1_M2').value)||0)*f12)+((parseFloat(document.getElementById('kWhF2_M2').value)||0)*f22)+((parseFloat(document.getElementById('kWhF3_M2').value)||0)*f32); } else { cE += (parseFloat(document.getElementById('kWhTot2').value)||0)*mo2; }
+            const m2 = document.getElementById('monthLuce2').value;
+            const p2 = DB_PRICES.pun[m2];
+            if (tL === 'fasce') {
+                cE += f1M2 * getEffectiveLuceUnitPrice(offerL, tension, p2.f1);
+                cE += f2M2 * getEffectiveLuceUnitPrice(offerL, tension, p2.f2);
+                cE += f3M2 * getEffectiveLuceUnitPrice(offerL, tension, p2.f3);
+            } else {
+                cE += totM2 * getEffectiveLuceUnitPrice(offerL, tension, p2.mono);
+            }
         }
-        let sE = hL ? (spreadLuce + 0.009) : spreadLuce;
-        cE += (cT * sE);
-        if (hL) { cE_WorstCase = cT * (LIM_L + sE); }
 
-        let sAt = sP + (pP * fr); // Costo inserito dall'utente per il periodo
-        let sUG = cE + (pcv * fr); // Costo nuova offerta per il periodo
-        
-        // 1. Risparmio Mensile: Differenza secca (Attuale - Nuovo) normalizzata su base mensile
-        let diffPeriodo = sAt - sUG;
-        let svM = -((diffPeriodo / fr)); 
+        const sAt = sP + (pP * fr);
+        const sUG = cE + (pcv * fr);
 
-        // 2. Risparmio Annuo: Proporzionale al consumo annuo inserito
-        let svA = -(((sAt - sUG) / (cT || 1)) * ann);
+        const diffPeriodo = sAt - sUG;
+        const svM = -(diffPeriodo / fr);
+        const svA = -(((sAt - sUG) / (cT || 1)) * ann);
 
-        totSave += svA; 
-        rHtml += fRes(svM, svA, "⚡ Fornitura Luce", sAt, sUG, nL, fr);
-        
-        if (hL) {
-            let sUG_Worst = cE_WorstCase + (pcv * fr);
-            let diffPeriodo_Worst = sAt - sUG_Worst;
-            let svM_Worst = -((diffPeriodo_Worst / fr));
-            let svA_Worst = -(((sAt - sUG_Worst) / (cT || 1)) * ann);
-            let isWorstSave = svA_Worst <= 0;
-            let colWorst = isWorstSave ? "green" : "red";
-            let descWorst = isWorstSave 
-                ? `In caso di forti rincari di mercato sopra i 0,200 €/kWh, avrai un risparmio stimato di <strong style="color: ${colWorst};">€ -${Math.abs(svA_Worst).toFixed(2)}</strong>`
-                : `In caso di forti rincari di mercato sopra i 0,200 €/kWh, non avrai un risparmio stimato ma un delta di <strong style="color: ${colWorst};">€ +${Math.abs(svA_Worst).toFixed(2)}</strong>`;
-            rHtml += `<div style="margin-top: -15px; margin-bottom: 20px; padding: 10px 15px; border-left: 4px solid ${colWorst}; background: ${isWorstSave ? '#e8f5e9' : '#ffebee'}; border-radius: 0 5px 5px 0; font-size: 0.9em;"><p style="margin: 2px 0; color: ${isWorstSave ? '#1b5e20' : '#d32f2f'};">🛡️ <strong>Scenario di picco (PUN ad un anno ≥ CAP):</strong></p><p style="margin: 2px 0; color: #444;">${descWorst}</p></div>`;
-        }
+        totSave += svA;
+        const labelLuce = segment === 'business' ? `⚡ Fornitura Luce (${tension})` : '⚡ Fornitura Luce';
+        rHtml += fRes(svM, svA, labelLuce, sAt, sUG, nL, fr);
     }
 
     if (utility === 'gas' || utility === 'lightAndGas') {
-        const fr = parseInt(document.getElementById('freqGas').value), ann = parseFloat(document.getElementById('annuoGas').value) || 0, sP = parseFloat(document.getElementById('costMateriaGas').value) || 0, pP = parseFloat(document.getElementById('pcvAttualeGas').value) || 0;
-        const offerG = OFFERTE_CONFIG[oG];
-        let pcvGas = offerG ? offerG.pcv : 14.00;
-        let spreadGas = offerG ? offerG.spread : 0.18;
+        const fr = parseInt(document.getElementById('freqGas').value, 10);
+        const ann = parseFloat(document.getElementById('annuoGas').value) || 0;
+        const sP = parseFloat(document.getElementById('costMateriaGas').value) || 0;
+        const pP = parseFloat(document.getElementById('pcvAttualeGas').value) || 0;
 
-        let cT = 0, cG = 0, cG_WorstCase = 0;
-        const m1 = document.getElementById('monthGas1').value, c1 = parseFloat(document.getElementById('smcTot1').value) || 0;
-        cT += c1; let psv1 = hG ? Math.min(DB_PRICES.psv[m1], LIM_G) : DB_PRICES.psv[m1]; cG += c1 * psv1;
-        if (fr === 2) { const m2 = document.getElementById('monthGas2').value, c2 = parseFloat(document.getElementById('smcTot2').value) || 0; cT += c2; let psv2 = hG ? Math.min(DB_PRICES.psv[m2], LIM_G) : DB_PRICES.psv[m2]; cG += c2 * psv2; }
-        
-        let sEGas = hG ? (spreadGas + 0.09) : spreadGas;
-        cG += (cT * sEGas);
-        if (hG) { cG_WorstCase = cT * (LIM_G + sEGas); }
+        const pcvGas = offerG ? offerG.pcv : 14.00;
+        const spreadGas = offerG ? offerG.spread : 0.180;
 
-        let sAt = sP + (pP * fr);
-        let sUG = cG + (pcvGas * fr);
-        
-        let diffPeriodo = sAt - sUG;
-        let svM = -((diffPeriodo / fr));
-        let svA = -(((sAt - sUG) / (cT || 1)) * ann);
+        let cT = 0;
+        let cG = 0;
 
-        totSave += svA; 
-        rHtml += fRes(svM, svA, "🔥 Fornitura Gas", sAt, sUG, nG, fr);
-        
-        if (hG) {
-            let sUG_Worst = cG_WorstCase + (pcvGas * fr);
-            let diffPeriodo_Worst = sAt - sUG_Worst;
-            let svM_Worst = -((diffPeriodo_Worst / fr));
-            let svA_Worst = -(((sAt - sUG_Worst) / (cT || 1)) * ann);
-            let isWorstSaveGas = svA_Worst <= 0;
-            let colWorstGas = isWorstSaveGas ? "green" : "red";
-            let descWorstGas = isWorstSaveGas 
-                ? `In caso di forti rincari di mercato sopra i 0,95 €/smc, avrai un risparmio stimato di <strong style="color: ${colWorstGas};">€ -${Math.abs(svA_Worst).toFixed(2)}</strong>`
-                : `In caso di forti rincari di mercato sopra i 0,95 €/smc, non avrai un risparmio stimato ma un delta di <strong style="color: ${colWorstGas};">€ +${Math.abs(svA_Worst).toFixed(2)}</strong>`;
-            rHtml += `<div style="margin-top: -15px; margin-bottom: 20px; padding: 10px 15px; border-left: 4px solid ${colWorstGas}; background: ${isWorstSaveGas ? '#e8f5e9' : '#ffebee'}; border-radius: 0 5px 5px 0; font-size: 0.9em;"><p style="margin: 2px 0; color: ${isWorstSaveGas ? '#1b5e20' : '#d32f2f'};">🛡️ <strong>Scenario di picco (PSV ad un anno ≥ CAP):</strong></p><p style="margin: 2px 0; color: #444;">${descWorstGas}</p></div>`;
+        const m1 = document.getElementById('monthGas1').value;
+        const c1 = parseFloat(document.getElementById('smcTot1').value) || 0;
+        cT += c1;
+        cG += c1 * (DB_PRICES.psv[m1] + spreadGas);
+
+        if (fr === 2) {
+            const m2 = document.getElementById('monthGas2').value;
+            const c2 = parseFloat(document.getElementById('smcTot2').value) || 0;
+            cT += c2;
+            cG += c2 * (DB_PRICES.psv[m2] + spreadGas);
         }
+
+        const sAt = sP + (pP * fr);
+        const sUG = cG + (pcvGas * fr);
+
+        const diffPeriodo = sAt - sUG;
+        const svM = -(diffPeriodo / fr);
+        const svA = -(((sAt - sUG) / (cT || 1)) * ann);
+
+        totSave += svA;
+        rHtml += fRes(svM, svA, '🔥 Fornitura Gas', sAt, sUG, nG, fr);
     }
 
-    let tSt = "", tTx = "";
-    if (totSave < 0) { 
-        tSt = "background:#2e7d32; color:white;"; 
-        tTx = `RISPARMIO ANNUO STIMATO<br><span style='font-size:2.5em; font-weight:bold;'>€ -${Math.abs(totSave).toFixed(2)}</span>`; 
-    } else if (totSave > 0) { 
-        tSt = "background:#d32f2f; color:white;"; 
-        tTx = `DIFFERENZA ANNUALE<br><span style='font-size:2.5em; font-weight:bold;'>+€ ${Math.abs(totSave).toFixed(2)}</span>`; 
-    } else { 
-        tSt = "background:#757575; color:white;"; 
-        tTx = `RISPARMIO ANNUO<br><span style='font-size:2.5em; font-weight:bold;'>€ 0.00</span>`; 
+    let tSt = '';
+    let tTx = '';
+    if (totSave < 0) {
+        tSt = 'background:#2e7d32; color:white;';
+        tTx = `RISPARMIO ANNUO STIMATO<br><span style='font-size:2.5em; font-weight:bold;'>€ -${Math.abs(totSave).toFixed(2)}</span>`;
+    } else if (totSave > 0) {
+        tSt = 'background:#d32f2f; color:white;';
+        tTx = `DIFFERENZA ANNUALE<br><span style='font-size:2.5em; font-weight:bold;'>+€ ${Math.abs(totSave).toFixed(2)}</span>`;
+    } else {
+        tSt = 'background:#757575; color:white;';
+        tTx = `RISPARMIO ANNUO<br><span style='font-size:2.5em; font-weight:bold;'>€ 0.00</span>`;
     }
-    
+
     rHtml += `<div style="${tSt} padding:20px; text-align:center; border-radius:8px; margin-top:20px;"><span style='text-transform:uppercase; font-size:0.9em;'>${tTx}</span></div></div>`;
-    document.getElementById('result').innerHTML = rHtml; document.getElementById('result').style.display = 'block';
-    document.getElementById('export-actions').classList.remove('hidden'); document.getElementById('export-actions').style.display = 'block';
+
+    document.getElementById('result').innerHTML = rHtml;
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('export-actions').classList.remove('hidden');
+    document.getElementById('export-actions').style.display = 'block';
 };
 
 window.exportDoc = function(t) {
     const el = document.getElementById('report-box');
     if (!el) return;
-    
+
     if (t === 'pdf') {
         window.print();
     } else if (t === 'png') {
