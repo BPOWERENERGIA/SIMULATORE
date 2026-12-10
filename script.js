@@ -32,7 +32,7 @@ const OFFERTE_LUCE = [
     // Residenziali (Domestico BT)
     {
         id: 'dedicataBenext',
-        label: 'DEDICATA BENEXT (PUN + 0,01650 €/kWh)',
+        label: 'DEDICATA BENEXT (VARIABILE)',
         segment: 'consumer',
         mode: 'spread',
         spread: { BT: 0.01650 },
@@ -40,7 +40,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'beSmileDomestico',
-        label: 'BE SMILE Domestico - SMIL1126 (PUN + 0,02200 €/kWh)',
+        label: 'BE SMILE Domestico - SMIL1126 (VARIABILE)',
         segment: 'consumer',
         mode: 'spread',
         spread: { BT: 0.02200 },
@@ -48,7 +48,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'fastDomestico',
-        label: 'FAST - BFAMFAST1126 (PUN + 0,03300 €/kWh)',
+        label: 'FAST - BFAMFAST1126 (VARIABILE)',
         segment: 'consumer',
         mode: 'spread',
         spread: { BT: 0.03300 },
@@ -56,7 +56,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'casaProtetta',
-        label: 'CASA PROTETTA - CASAPROTETTA (PUN + 0,03300 €/kWh)',
+        label: 'CASA PROTETTA - CASAPROTETTA (VARIABILE)',
         segment: 'consumer',
         mode: 'spread',
         spread: { BT: 0.03300 },
@@ -64,7 +64,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'portaAmico',
-        label: 'PORTA AMICO - PORTAUNAMICO (PUN + 0,03300 €/kWh)',
+        label: 'PORTA AMICO - PORTAUNAMICO (VARIABILE)',
         segment: 'consumer',
         mode: 'spread',
         spread: { BT: 0.03300 },
@@ -72,7 +72,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'capFixFami',
-        label: 'CAP FIX FAMI - CAPFIXTD1226 (0,19690 €/kWh fisso)',
+        label: 'CAP FIX FAMI - CAPFIXTD1226 (FISSO)',
         segment: 'consumer',
         mode: 'fixed',
         fixedPrice: { BT: 0.19690 },
@@ -82,7 +82,7 @@ const OFFERTE_LUCE = [
     // Business (Altri Usi)
     {
         id: 'beRelaxFlex0625',
-        label: 'Be Relax FLEX 06.25',
+        label: 'Be Relax FLEX 06.25 (VARIABILE)',
         segment: 'business',
         mode: 'spread',
         tensions: ['BT', 'MT'],
@@ -91,7 +91,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'beRelax2026',
-        label: 'BE RELAX (BRELAX2026)',
+        label: 'BE RELAX - BRELAX2026 (VARIABILE)',
         segment: 'business',
         mode: 'spread',
         tensions: ['BT', 'MT'],
@@ -100,7 +100,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'beSmileBusiness',
-        label: 'BE SMILE Business (SMIL1126)',
+        label: 'BE SMILE Business - SMIL1126 (VARIABILE)',
         segment: 'business',
         mode: 'spread',
         tensions: ['BT', 'MT'],
@@ -109,7 +109,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'aziendaPro',
-        label: 'AZIENDA PRO (AZIENDAPROTETTA) - BT',
+        label: 'AZIENDA PRO - AZIENDAPROTETTA (VARIABILE)',
         segment: 'business',
         mode: 'spread',
         tensions: ['BT'],
@@ -118,7 +118,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'beSmart',
-        label: 'Be Smart',
+        label: 'Be Smart (VARIABILE)',
         segment: 'business',
         mode: 'spread',
         tensions: ['BT', 'MT'],
@@ -127,7 +127,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'beSmartMt',
-        label: 'Be Smart per MT',
+        label: 'Be Smart per MT (VARIABILE)',
         segment: 'business',
         mode: 'spread',
         tensions: ['MT'],
@@ -136,7 +136,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'beSpecialNew',
-        label: 'Be Special NEW >50.000',
+        label: 'Be Special NEW >50.000 (VARIABILE)',
         segment: 'business',
         mode: 'spread',
         tensions: ['BT', 'MT'],
@@ -145,7 +145,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'beStrongMt',
-        label: 'Be STRONG PER MT',
+        label: 'Be STRONG PER MT (VARIABILE)',
         segment: 'business',
         mode: 'spread',
         tensions: ['MT'],
@@ -154,7 +154,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'beStrong80k',
-        label: 'Be STRONG >80.000 Kwh/A',
+        label: 'Be STRONG >80.000 Kwh/A (VARIABILE)',
         segment: 'business',
         mode: 'spread',
         tensions: ['BT', 'MT'],
@@ -163,7 +163,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'beTop',
-        label: 'BE TOP',
+        label: 'BE TOP (VARIABILE)',
         segment: 'business',
         mode: 'spread',
         tensions: ['BT', 'MT'],
@@ -172,7 +172,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'condomini25',
-        label: 'CONDOMINI (CONDOMINI25) - BT Altri Usi',
+        label: 'CONDOMINI - CONDOMINI25 (VARIABILE)',
         segment: 'business',
         mode: 'spread',
         tensions: ['BT'],
@@ -181,7 +181,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'bpTiPremiaCap',
-        label: 'BPTIPREMIA (Be FIX CAP)',
+        label: 'BPTIPREMIA - Be FIX CAP (FISSO)',
         segment: 'business',
         mode: 'capFloor',
         tensions: ['BT'],
@@ -192,7 +192,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'capFixB2b36',
-        label: 'CAP FIX B2B 36 Mesi (CAPFIXBUSINESS1)',
+        label: 'CAP FIX B2B 36 Mesi - CAPFIXBUSINESS1 (FISSO)',
         segment: 'business',
         mode: 'capFloor',
         tensions: ['BT', 'MT'],
@@ -203,7 +203,7 @@ const OFFERTE_LUCE = [
     },
     {
         id: 'capFixB2b24',
-        label: 'CAP FIX B2B 24 Mesi (CAPFIXBUSINESS1)',
+        label: 'CAP FIX B2B 24 Mesi - CAPFIXBUSINESS1 (FISSO)',
         segment: 'business',
         mode: 'capFloor',
         tensions: ['BT'],
@@ -218,7 +218,7 @@ const OFFERTE_GAS = [
     // Residenziale Gas
     {
         id: 'gasFamily26',
-        label: 'GAS FAMILY 26 - ORGFAM26 (PSV + 0,180 €/Smc)',
+        label: 'GAS FAMILY 26 - ORGFAM26 (VARIABILE)',
         segment: 'consumer',
         spread: 0.180,
         pcv: 14.00
@@ -226,21 +226,21 @@ const OFFERTE_GAS = [
     // Business Gas
     {
         id: 'gasCondomini',
-        label: 'Gas CONDOMINI - CONDOMINIGAS (PSV + 0,263 €/Smc)',
+        label: 'Gas CONDOMINI - CONDOMINIGAS (VARIABILE)',
         segment: 'business',
         spread: 0.263,
         pcv: 15.00
     },
     {
         id: 'gasTop26',
-        label: 'GAS TOP 26 - BTOPGAS26 (PSV + 0,159 €/Smc)',
+        label: 'GAS TOP 26 - BTOPGAS26 (VARIABILE)',
         segment: 'business',
         spread: 0.159,
         pcv: 15.00
     },
     {
         id: 'beStrongGas',
-        label: 'BE STRONG GAS da 3500 smc - BESTRONG26 (PSV + 0,109 €/Smc)',
+        label: 'BE STRONG GAS da 3500 smc - BESTRONG26 (VARIABILE)',
         segment: 'business',
         spread: 0.109,
         pcv: 15.00,
@@ -248,7 +248,7 @@ const OFFERTE_GAS = [
     },
     {
         id: 'gasRelax',
-        label: 'Gas Relax - BRELAXGAS (PSV + 0,209 €/Smc)',
+        label: 'Gas Relax - BRELAXGAS (VARIABILE)',
         segment: 'business',
         spread: 0.209,
         pcv: 15.00
